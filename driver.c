@@ -401,6 +401,10 @@ main(int argc, char *argv[])
 	} else if (hasprefix(target, "riscv64-")) {
 		arch = "riscv64";
 		qbearch = "rv64";
+	} else if (hasprefix(target, "artisa-")) {
+		/* the internal name and the QBE backend name coincide */
+		arch = "artisa";
+		qbearch = "artisa";
 	} else {
 		fatal("unsupported target '%s'", target);
 	}

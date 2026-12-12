@@ -92,6 +92,18 @@ riscv64-*)
 	"-D", "__riscv_flen=64",
 '
 	;;
+artisa-*)
+	model=lp64
+	# freestanding: there is no artisa-<triple>-toolchain to delegate
+	# to, and the preprocessor is target independent here, so use the
+	# host's.  The code generator is not portable -- it must be a QBE
+	# built from the artisa branch, so require it explicitly.
+	: ${DEFAULT_CPP:=cpp}
+	test "${DEFAULT_QBE+set}" || fail "artisa requires --with-qbe=<artisa-enabled qbe>"
+	defines=$defines'
+	"-D", "__artisa__",
+'
+	;;
 *)
 	fail "unsupported target '$target'";;
 esac
@@ -266,6 +278,9 @@ case "$target" in
 		macossdk=$(xcrun --show-sdk-path)
 	fi
 	linkflags='"-syslibroot", "'$macossdk'"'
+	;;
+artisa-*)
+	# freestanding: no start files, no end files, no linker
 	;;
 *)
 	fail "unknown target '$target', please create config.h manually"

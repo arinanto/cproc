@@ -37,6 +37,20 @@ static const struct target alltargs[] = {
 		},
 		.typewchar = &typeint,
 	},
+	{
+		.name = "artisa",
+		/* no variadics in v0; the field only has to be a valid
+		 * type, and a void pointer matches what the target does */
+		.typevalist = &(struct type){
+			.kind = TYPEPOINTER, .prop = PROPSCALAR,
+			.align = 8, .size = 8,
+			.base = &typevoid,
+		},
+		.typewchar = &typeint,
+		/* x86_64-like: char is signed. The ISA has both rmb (zero
+		 * extend) and rmbs (sign extend), so either choice works */
+		.signedchar = 1,
+	},
 };
 
 void
