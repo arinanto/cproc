@@ -357,6 +357,9 @@ struct target {
 	struct type *typevalist;
 	struct type *typewchar;
 	int signedchar;
+	/* emit `section ".data"`/`".rodata"` on each datum and mark mutable
+	 * data so a backend with a split address space can tell them apart */
+	bool sections;
 };
 
 extern const struct target *targ;

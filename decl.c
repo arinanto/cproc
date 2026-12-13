@@ -1177,7 +1177,11 @@ stringdecl(struct expr *expr)
 	assert(expr->kind == EXPRSTRING);
 	mapkey(&key, expr->u.string.data, expr->u.string.size);
 	if (mapput(&strings, &key, &i)) {
-		d = mkdecl("string", DECLOBJECT, expr->type, QUALNONE, LINKNONE);
+		d = mkdecl("string", DECLOBJECT, expr->type,
+			/* a literal is not writable (storing to one is UB), and
+			 * on a split-address-space target that is what puts it in
+			 * ROM instead of RAM */
+			targ->sections ? QUALCONST : QUALNONE, LINKNONE);
 		d->value = mkglobal(d);
 		emitdata(d, mkinit(0, expr->type->size, (struct bitfield){0}, expr));
 		strings.vals[i].p = d;

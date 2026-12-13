@@ -22,6 +22,10 @@ struct value {
 		VALUE_EXTERN = 1<<4,
 		VALUE_THREAD = 1<<5,
 		VALUE_QUOTE = 1<<6,
+		/* writable object on a target with a split address space; the
+		 * literal suffix on the name is how the backend learns it, since
+		 * a reference is emitted before the datum's section is known */
+		VALUE_RAM = 1<<7,
 	} kind;
 	unsigned id;
 	union {
@@ -144,6 +148,12 @@ mkglobal(struct decl *d)
 		v->kind |= VALUE_EXTERN;
 	if (d->kind == DECLOBJECT && d->u.obj.storage == SDTHREAD)
 		v->kind |= VALUE_THREAD;
+	/* not const-qualified, so something may store through it: it cannot
+	 * live in ROM. A string literal is marked const by stringdecl, so it
+	 * stays out of this. */
+	if (targ->sections && d->kind == DECLOBJECT
+	    && !(d->qual & QUALCONST))
+		v->kind |= VALUE_RAM;
 	if (d->asmname) {
 		v->kind |= VALUE_QUOTE;
 		v->u.name = d->asmname;
@@ -1154,6 +1164,8 @@ emitname(struct value *v)
 		putchar('"');
 	if (v->u.name)
 		fputs(v->u.name, stdout);
+	if (v->kind & VALUE_RAM)
+		fputs(".ram", stdout);
 	if (v->kind & VALUE_QUOTE)
 		putchar('"');
 	if (v->id)
@@ -1474,6 +1486,12 @@ emitdata(struct decl *d, struct init *init)
 	align = d->u.obj.align;
 	for (cur = init; cur; cur = cur->next)
 		cur->expr = eval(cur->expr);
+	/* A const-qualified object goes in ROM, everything else in RAM. On a
+	 * target without a split address space the sections mean nothing and are
+	 * not emitted, so other targets are unaffected. */
+	if (targ->sections)
+		fputs(d->qual & QUALCONST ?
+			"section \".rodata\" " : "section \".data\" ", stdout);
 	if (d->u.obj.storage == SDTHREAD)
 		fputs("thread ", stdout);
 	if (d->linkage == LINKEXTERN)

@@ -50,6 +50,9 @@ static const struct target alltargs[] = {
 		/* x86_64-like: char is signed. The ISA has both rmb (zero
 		 * extend) and rmbs (sign extend), so either choice works */
 		.signedchar = 1,
+		/* artisa has ROM and RAM at different address tags, so the
+		 * backend needs to know which datum is writable; see qbe.c */
+		.sections = 1,
 	},
 };
 
