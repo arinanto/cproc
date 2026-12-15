@@ -762,7 +762,7 @@ primaryexpr(struct scope *s)
 			if (!end[0])
 				e->type = &typedouble;
 			else if ((end[0] == 'f' || end[0] == 'F') && !end[1])
-				e->type = &typefloat;
+				e->type = targ->floatisdouble ? &typedouble : &typefloat;
 			else if ((end[0] == 'l' || end[0] == 'L') && !end[1])
 				e->type = &typeldouble;
 			else
@@ -879,7 +879,7 @@ builtinfunc(struct scope *s, enum builtinkind kind)
 		delexpr(assignexpr(s));
 		break;
 	case BUILTININFF:
-		e = mkexpr(EXPRCONST, &typefloat, NULL);
+		e = mkexpr(EXPRCONST, targ->floatisdouble ? &typedouble : &typefloat, NULL);
 		/* TODO: use INFINITY here when we can handle musl's math.h */
 		e->u.constant.f = strtod("inf", NULL);
 		break;
@@ -887,7 +887,7 @@ builtinfunc(struct scope *s, enum builtinkind kind)
 		e = assignexpr(s);
 		if (!e->decayed || e->base->kind != EXPRSTRING || e->base->u.string.size > 1)
 			error(&tok.loc, "__builtin_nanf currently only supports empty string literals");
-		e = mkexpr(EXPRCONST, &typefloat, NULL);
+		e = mkexpr(EXPRCONST, targ->floatisdouble ? &typedouble : &typefloat, NULL);
 		/* TODO: use NAN here when we can handle musl's math.h */
 		e->u.constant.f = strtod("nan", NULL);
 		break;

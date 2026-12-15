@@ -506,7 +506,7 @@ done:
 	case SPECBITINT:
 	case SPECBITINT|SPECSIGNED:             t = mkbitinttype(bits, true); break;
 	case SPECBITINT|SPECUNSIGNED:           t = mkbitinttype(bits, false); break;
-	case SPECFLOAT:                         t = &typefloat;   break;
+	case SPECFLOAT:                         t = targ->floatisdouble ? &typedouble : &typefloat; break;
 	case SPECDOUBLE:                        t = &typedouble;  break;
 	case SPECLONG|SPECDOUBLE:               t = &typeldouble; break;
 	default:

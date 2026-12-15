@@ -360,6 +360,9 @@ struct target {
 	/* emit `section ".data"`/`".rodata"` on each datum and mark mutable
 	 * data so a backend with a split address space can tell them apart */
 	bool sections;
+	/* C float is double-precision: `float` names the same type as `double`,
+	 * so every float expression and object is emitted as QBE `d` */
+	bool floatisdouble;
 };
 
 extern const struct target *targ;

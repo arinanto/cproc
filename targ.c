@@ -53,6 +53,8 @@ static const struct target alltargs[] = {
 		/* artisa has ROM and RAM at different address tags, so the
 		 * backend needs to know which datum is writable; see qbe.c */
 		.sections = 1,
+		/* the machine has an f64 bank only, so C float is double */
+		.floatisdouble = 1,
 	},
 };
 
